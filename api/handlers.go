@@ -160,6 +160,10 @@ func (a *App) handleTransfer(w http.ResponseWriter, r *http.Request, u *User) {
 		writeErr(w, http.StatusBadRequest, "amount must be positive")
 		return
 	}
+		if in.FromAccountID == in.ToAccountID {
+		writeErr(w, http.StatusBadRequest, "source and destination accounts must differ")
+		return
+	}
 	src, err := a.store.GetAccount(in.FromAccountID)
 	if err != nil {
 		writeErr(w, http.StatusNotFound, "source account not found")
@@ -168,6 +172,10 @@ func (a *App) handleTransfer(w http.ResponseWriter, r *http.Request, u *User) {
 	dst, err := a.store.GetAccount(in.ToAccountID)
 	if err != nil {
 		writeErr(w, http.StatusNotFound, "destination account not found")
+		return
+	}
+		if src.UserID != u.ID {
+		writeErr(w, http.StatusForbidden, "source account does not belong to you")
 		return
 	}
 	if src.Balance < in.Amount {
