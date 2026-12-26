@@ -156,16 +156,20 @@ func (s *Store) GetUserByEmail(email string) (*User, error) {
 	return scanUser(s.db.QueryRow(`SELECT `+userCols+` FROM users WHERE email = ?`, email))
 }
 
-// UpdateProfile writes the mutable profile fields for a user.
+// UpdateProfile writes the user-editable profile fields for a user. The
+// privilege-related parameters are kept for interface compatibility but are
+// intentionally ignored so caller-controlled input can never change them.
 func (s *Store) UpdateProfile(id int64, display, email, role string, kyc int, limit int64) error {
 	_, err := s.db.Exec(
-		`UPDATE users SET display_name = ?, email = ?, role = ?, kyc_tier = ?, daily_limit = ? WHERE id = ?`,
-		display, email, role, kyc, limit, id)
+		`UPDATE users SET display_name = ?, email = ? WHERE id = ?`,
+		display, email, id)
 	return err
 }
 
-func (s *Store) SetPassword(id int64, hash string) error {
-	_, err := s.db.Exec(`UPDATE users SET password_hash = ? WHERE id = ?`, hash, id)
+// SetUserRole updates a user's role for trusted provisioning code only. It must
+// never be called with caller-supplied input.
+func (s *Store) SetUserRole(id int64, role string) error {
+	_, err := s.db.Exec(`UPDATE users SET role = ? WHERE id = ?`, role, id)
 	return err
 }
 

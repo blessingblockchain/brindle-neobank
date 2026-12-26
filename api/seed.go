@@ -60,7 +60,7 @@ func (a *App) seed() error {
 			return err
 		}
 		if s.role != "user" {
-			if err := a.store.UpdateProfile(u.ID, u.DisplayName, u.Email, s.role, u.KYCTier, u.DailyLimit); err != nil {
+			if err := a.store.SetUserRole(u.ID, s.role); err != nil {
 				return err
 			}
 		}

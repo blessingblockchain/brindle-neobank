@@ -270,21 +270,15 @@ func (a *App) handleUpdateProfile(w http.ResponseWriter, r *http.Request, u *Use
 	in := struct {
 		DisplayName string `json:"display_name"`
 		Email       string `json:"email"`
-		Role        string `json:"role"`
-		KYCTier     int    `json:"kyc_tier"`
-		DailyLimit  int64  `json:"daily_limit"`
 	}{
 		DisplayName: u.DisplayName,
 		Email:       u.Email,
-		Role:        u.Role,
-		KYCTier:     u.KYCTier,
-		DailyLimit:  u.DailyLimit,
 	}
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
 		writeErr(w, http.StatusBadRequest, "invalid body")
 		return
 	}
-	if err := a.store.UpdateProfile(u.ID, in.DisplayName, in.Email, in.Role, in.KYCTier, in.DailyLimit); err != nil {
+	if err := a.store.UpdateProfile(u.ID, in.DisplayName, in.Email, u.Role, u.KYCTier, u.DailyLimit); err != nil {
 		writeErr(w, http.StatusInternalServerError, "could not update profile")
 		return
 	}
