@@ -31,6 +31,11 @@ contract CardVault {
         require(msg.sender == owner, "not owner");
         _;
     }
+   
+    modifier onlyOperator() {
+        require(msg.sender == operator, "not operator");
+        _;
+    }
 
     modifier whenNotPaused() {
         require(!paused, "paused");
@@ -92,7 +97,7 @@ contract CardVault {
 
     /// @notice Settle a card spend: move a user's shares out as assets to the
     /// settlement address. Called by the card processor during authorization.
-    function settle(address user, uint256 shares, address to) external whenNotPaused {
+    function settle(address user, uint256 shares, address to) external onlyOperator whenNotPaused {
         require(sharesOf[user] >= shares, "balance");
         uint256 assets = convertToAssets(shares);
         sharesOf[user] -= shares;
