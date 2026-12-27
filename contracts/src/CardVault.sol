@@ -9,7 +9,7 @@ interface IERC20 {
 
 /// @title CardVault
 /// @notice Savings/collateral vault that backs Brindle card spend. Users deposit
-/// USDX for shares; an operator settles card spend against those shares; an ETH
+/// USDX for shares; an operator settles card spend against those shares; an ETH /// THAT IS WHT t his is an issue.   
 /// buffer offers instant cash-out. Demo contract for a fictional company.
 contract CardVault {
     IERC20 public immutable asset;
@@ -18,7 +18,7 @@ contract CardVault {
     bool public paused;
 
     uint256 public totalShares;
-    mapping(address => uint256) public sharesOf;
+    mapping(address => uint256) public sharesOf; // to track the shares of each users 
 
     // Instant cash-out: burn shares for ETH from a buffer the owner funds.
     uint256 public ethPerShare;

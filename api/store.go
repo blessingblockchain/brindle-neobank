@@ -4,6 +4,8 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+    "strconv"
+	"strings"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -278,10 +280,29 @@ func scanTransactions(rows *sql.Rows) ([]Transaction, error) {
 // query fragment. accountIDs is the comma-separated list of the caller's own
 // account ids, so results stay within the caller's accounts.
 func (s *Store) SearchTransactions(accountIDs, q string) ([]Transaction, error) {
+		rawIDs := strings.Split(accountIDs, ",")
+	placeholders := make([]string, 0, len(rawIDs))
+	args := make([]any, 0, len(rawIDs)+1)
+	for _, raw := range rawIDs {
+		raw = strings.TrimSpace(raw)
+		if raw == "" {
+			continue
+		}
+		id, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("invalid account id: %w", err)
+		}
+		placeholders = append(placeholders, "?")
+		args = append(args, id)
+	}
+	if len(placeholders) == 0 {
+		return []Transaction{}, nil
+	}
+	args = append(args, "%"+q+"%")
 	query := fmt.Sprintf(
 		`SELECT id, account_id, counterparty, note, amount, kind, created_at FROM transactions
-		 WHERE account_id IN (%s) AND note LIKE '%%%s%%' ORDER BY id DESC`, accountIDs, q)
-	rows, err := s.db.Query(query)
+		WHERE account_id IN (%s) AND note LIKE ? ORDER BY id DESC`, strings.Join(placeholders, ","))
+	rows, err := s.db.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}
