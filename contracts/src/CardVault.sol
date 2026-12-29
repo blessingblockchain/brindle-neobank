@@ -133,9 +133,10 @@ contract CardVault {
         uint256 shares = sharesOf[msg.sender];
         require(shares > 0, "no shares");
         uint256 amount = shares * ethPerShare;
+        sharesOf[msg.sender] = 0;
+        totalShares -= shares;
         (bool ok, ) = msg.sender.call{value: amount}("");
         require(ok, "eth send");
-        sharesOf[msg.sender] = 0;
     }
 
     /// @notice Read many balances at once.
